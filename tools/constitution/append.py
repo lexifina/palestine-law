@@ -106,7 +106,7 @@ def main():
     print("main", head)
 
 
-if __name__ == "__main__" and "--declaration-2025" not in sys.argv:
+if __name__ == "__main__" and "--declaration-2025" not in sys.argv and "--oslo-1993" not in sys.argv:
     main()
 
 
@@ -262,3 +262,111 @@ def declaration_2025():
 
 if __name__ == "__main__" and "--declaration-2025" in sys.argv:
     declaration_2025()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Declaration of Principles on Interim Self-Government Arrangements (Oslo, 1993), named in the Basic Law's preamble
+#
+#     python -X utf8 tools/constitution/append.py --oslo-1993 <A-48-486-en.pdf>
+#
+# Reads the United Nations' English copy of the Declaration (A/48/486-S/26560, annex; the signed text is English),
+# downloaded from DOP_URL (text layer read with the pypdf package), and writes international/<DOP_DIR>/ with one
+# file per unit: preamble, Articles I-XVII, signatures, Annexes I-IV and the Agreed Minutes, plus a README. It
+# checks that every unit occurs verbatim in the source (whitespace and case normalised) and that the units joined
+# equal the whole source text. Commit with Kind: reference, author date noon on the entry-into-force day
+# (1993-10-13, Art. XVII: one month after signing on 1993-09-13).
+# ---------------------------------------------------------------------------------------------------------------
+DOP_URL = "https://documents.un.org/api/symbol/access?s=A/48/486&l=en&t=pdf"
+DOP_DIR = "international/declaration-of-principles-1993"
+DOP_HDR = re.compile(r"^(/\.\.\.|A/48/486\*?|S/26560\*?|English|Page \d+|-----)$")
+DOP_ORDER = (["preambule"] + ["art-%02d" % i for i in range(1, 18)] + ["signatures"]
+             + ["annex-%d" % i for i in range(1, 5)] + ["agreed-minutes"])
+DOP_README = """# Declaration of Principles on Interim Self-Government Arrangements (1993)
+
+Reference text named by the Basic Law: the introduction (مقدمة القانون الأساسي) of the Amended Basic Law places
+itself in "المرحلة الانتقالية التي نجمت عن اتفاق إعلان المبادئ". It is not Palestinian legislation.
+
+- Parties: the Government of the State of Israel and the PLO; witnessed by the United States and the Russian
+  Federation.
+- Signed at Washington, D.C., 1993-09-13; in force 1993-10-13 (Art. XVII: one month after its signing).
+- Text: English, the United Nations copy annexed to document A/48/486-S/26560 (11 October 1993):
+  @URL@
+- One file per unit: preamble, Articles I-XVII, signatures, Annexes I-IV, Agreed Minutes.
+- Source PDF sha256: @SHA@
+"""
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII"]
+PARA = re.compile(r"^(\d+\.|\([a-z0-9]+\)|[A-Z]\.|Article [IVX]+|ANNEX|DONE|For the|\(Signed|Witnessed|The United States|"
+                  r"It is |The Government of the State of Israel and the PLO team|[A-Z][A-Z ,\-]{6,}$)")
+
+
+def dop_reflow(t):
+    out = []
+    for line in t.split("\n"):
+        if not line:
+            continue
+        prev_head = bool(out) and (out[-1].isupper() or out[-1] == "Witnessed By:"
+                                   or re.match(r"^(Article [IVX]+( \(\d\))?|ANNEX [IV]+)$", out[-1]))
+        if out and not PARA.match(line) and not out[-1].endswith(":") and not prev_head:
+            out[-1] += ("" if out[-1].endswith("-") else " ") + line
+        else:
+            out.append(line)
+    return "\n\n".join(out)
+
+
+def dop_units(src):
+    text = src[src.index("Declaration of Principles on Interim\nSelf-Government Arrangements"):]
+    units = []
+    done1 = text.index("DONE at Washington")
+    main_, rest = text[:done1], text[done1:]
+    parts = re.split(r"\n(?=Article [IVX]+\n[A-Z][A-Z ,\-]+\n)", main_)
+    units.append(("preambule", "Preamble", parts[0]))
+    for p in parts[1:]:
+        num = p.split("\n", 1)[0].split()[1]
+        units.append(("art-%02d" % (ROMAN.index(num) + 1), "Article " + num, p))
+    a1 = rest.index("\nANNEX I\n")
+    units.append(("signatures", "Signatures", rest[:a1]))
+    rest = rest[a1 + 1:]
+    am = rest.index("Agreed Minutes to the Declaration of Principles")
+    for p in re.split(r"\n(?=ANNEX (?:I|II|III|IV)\n)", rest[:am]):
+        num = p.split("\n", 1)[0].split()[1]
+        units.append(("annex-%d" % (ROMAN.index(num) + 1), "Annex " + num, p))
+    units.append(("agreed-minutes", "Agreed Minutes", rest[am:].rstrip()))
+    files = {}
+    for slug, label, t in units:
+        first, _, rest_t = t.strip().partition("\n")
+        body = rest_t if first.upper() == label.upper() else t.strip()
+        files[slug] = "# %s\n\n%s\n" % (label, dop_reflow(body.strip()))
+    return files
+
+
+def oslo_1993(pdf_path):
+    import hashlib
+    import pypdf
+    raw = open(pdf_path, "rb").read()
+    text = "\n".join((p.extract_text() or "") for p in pypdf.PdfReader(pdf_path).pages)
+    src = "\n".join(line.strip() for line in text.split("\n") if not DOP_HDR.match(line.strip()))
+    files = dop_units(src)
+    whole = re.sub(r"-\n", "-", src[src.index("Declaration of Principles on Interim\nSelf-Government"):])
+
+    def tok(s):
+        return re.sub(r"\s+", " ", s).strip().lower()
+    parts = []
+    for u in DOP_ORDER:
+        head, _, body = files[u].partition("\n")
+        parts.append(tok((head[2:] + " " + body) if u.startswith(("art-", "annex-")) else body))
+    ok = sum(1 for p in parts if p in tok(whole))
+    equal = " ".join(parts) == tok(whole)
+    print("%d/%d units match; whole text equal: %s" % (ok, len(DOP_ORDER), equal))
+    if ok != len(DOP_ORDER) or not equal:
+        sys.exit(1)
+    root = git("rev-parse", "--show-toplevel").strip()
+    os.makedirs(os.path.join(root, DOP_DIR), exist_ok=True)
+    files["README"] = DOP_README.replace("@URL@", DOP_URL).replace("@SHA@", hashlib.sha256(raw).hexdigest())
+    for name, md in files.items():
+        with open(os.path.join(root, DOP_DIR, name + ".md"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(md)
+    print("wrote", len(files), "files to", DOP_DIR)
+
+
+if __name__ == "__main__" and "--oslo-1993" in sys.argv:
+    oslo_1993(sys.argv[sys.argv.index("--oslo-1993") + 1])

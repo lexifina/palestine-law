@@ -1,0 +1,17 @@
+{
+ "corpus": "ps/national/acts",
+ "path": "palestine/national/acts",
+ "acts": 1,
+ "future_branch": "future",
+ "publisher": "Al-Muqtafi index of Al-Waqa'i' al-Filastiniyya (Institute of Law, Birzeit University)",
+ "name": "Palestine",
+ "code": "PS",
+ "language": "ar",
+ "coverage": "1 acts, 273 dated versions from 1994-11-20 to 2026-08-30",
+ "history": "in-force",
+ "history_from": "1994-11-20",
+ "record_to": "2026-10-29",
+ "checked_on": "2026-10-29",
+ "record_note": "Publisher: Al-Muqtafi index of Al-Waqa'i' al-Filastiniyya (Institute of Law, Birzeit University).",
+ "in_force_trailer": "In-force"
+}

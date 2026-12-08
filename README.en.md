@@ -11,7 +11,7 @@ The law of Palestine as a git history: one file per instrument, Gazette issue an
 
 Part of [lexifina/global-law](https://github.com/lexifina/global-law), one git history for every country's law: this is Palestine's national law, which global-law reads at `palestine/national/acts/`.
 
-**What is in it now:** 1,032 instruments as published in al-Waqa'i' al-Filastiniyya, 1959 to 2026 (42 laws, 307 decree-laws, and decisions, regulations and instructions), 195 full Gazette issues, the Gazette catalogue (3,367 entries, 1994-2026), and 10,216 judgments of eight courts, among them the Court of Cassation (6,519) and the Supreme Constitutional Court (105). The Amended Basic Law and the main codes are not here yet. [`STRUCTURE.md`](STRUCTURE.md) sets out the folders; [`REPRODUCE.md`](REPRODUCE.md) says how the first files were made.
+**What is in it now:** 1,032 instruments as published in al-Waqa'i' al-Filastiniyya, 1959 to 2026 (42 laws, 307 decree-laws, and decisions, regulations and instructions), 195 full Gazette issues, the Gazette catalogue (3,367 entries, 1994-2026), and 10,216 judgments of eight courts, among them the Court of Cassation (6,519) and the Supreme Constitutional Court (105). The Criminal Procedure Law, the Civil and Commercial Procedure Law (2001) and the Labour Law (2000) are here as enacted; the Amended Basic Law and the Majalla are not here yet. [`STRUCTURE.md`](STRUCTURE.md) sets out the folders; [`REPRODUCE.md`](REPRODUCE.md) says how the first files were made.
 
 Each entry is `الفهرس/<year>/g<issue>-<item>.md` (`الفهرس/2001/g039-001.md` is قانون العمل رقم (7) لسنة 2000, the Labour Law, listed in issue 39 of 25 November 2001); entries from special issues start `gsp`.
 

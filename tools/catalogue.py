@@ -79,7 +79,7 @@ def main():
             'Issue dates are read from each issue label (the index date field is wrong or missing for some special issues).',
             'The earlier full-text build of the Basic Law (2002, 2003, 2005) is held in the private folder and is not published.',
         ],
-        'ai_use': ['Claude Code wrote the scripts; no model wrote or edited any catalogue entry.'],
+        'ai_use': ['An AI model wrote the scripts; no model wrote or edited any catalogue entry.'],
     }
     first.setdefault('note', "Oldest version available: the first issue in the index (20 November 1994).")
     tmp = os.path.join(HERE, 'corpus.json.tmp')
